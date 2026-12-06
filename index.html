@@ -1,0 +1,326 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Admin Toggle Support</title>
+<meta name="description" content="Install, set up and use Admin Toggle, the free Salesforce app from Coelho Technical Consulting for switching validation rules, flows and Apex triggers off and on for data loads.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;600;800&family=JetBrains+Mono:wght@400&display=swap" rel="stylesheet">
+<style>
+/* VOICE work: a calm reference guide admins scan mid-task
+   IDEA a transit map: one teal line runs through the data-load cycle and the setup stations
+   PICTURE the four-station cycle (choose, deploy, load, restore) drawn large in the top band
+   COLOUR white ground, teal #1b6f6a line and band, amber #ffb400 for cautions, ink #10201f
+   TYPE Figtree 800 display + Figtree text, JetBrains Mono for values to type
+   LAYOUT teal band with title and the cycle line full width; sections below in one 1100px column, setup as a vertical line of stations */
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#0d1615);--ink:light-dark(#10201f,#e4eeec);--muted:light-dark(#4a5c5a,#a4b6b3);--line:light-dark(#1b6f6a,#4fb3a9);--band:light-dark(#1b6f6a,#123f3c);--bandink:#ffffff;--panel:light-dark(#f1f6f5,#152321);--rule:light-dark(#d5e2e0,#263936);--amber:#ffb400;--amberbg:light-dark(#fff4d6,#3a2e0c);--code:light-dark(#e8f1ef,#1b2c2a)}
+:root[data-theme=light]{color-scheme:light}
+:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html{scroll-padding-top:72px}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 Figtree,system-ui,-apple-system,"Segoe UI",sans-serif;overflow-x:clip}
+a{color:var(--line);text-underline-offset:2px}
+.band{padding-block:clamp(28px,4vw,56px);padding-inline:max(5vw,16px)}
+.wrap{max-width:1100px;margin:0 auto}
+header.band{background:var(--band);color:var(--bandink)}
+header a{color:#fff}
+.brand{display:flex;align-items:center;gap:14px;font-weight:600}
+.brand svg{width:44px;height:44px;flex:none}
+h1{font-weight:800;font-size:clamp(32px,5vw,48px);line-height:1.05;letter-spacing:-.02em;margin:18px 0 10px;text-wrap:balance}
+.lede{font-size:18px;max-width:62ch;margin:0;opacity:.95}
+.cycle{list-style:none;margin:36px 0 4px;padding:0;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));position:relative}
+.cycle::before{content:"";position:absolute;left:12.5%;right:12.5%;top:21px;height:8px;border-radius:4px;background:#fff;opacity:.9}
+.cycle li{position:relative;text-align:center;padding:0 8px}
+.dot{display:grid;place-items:center;width:50px;height:50px;margin:0 auto 12px;border-radius:50%;background:var(--band);border:8px solid #fff;font-weight:800;font-size:15px;position:relative}
+.cycle b{display:block;font-size:19px}
+.cycle span{display:block;font-size:15px;opacity:.9;max-width:22ch;margin:2px auto 0}
+nav.scroll{display:flex;gap:6px;overflow-x:auto;padding:10px max(5vw,16px);border-bottom:1px solid var(--rule);background:var(--bg)}
+nav.scroll a{flex:none;padding:8px 12px;border-radius:999px;text-decoration:none;color:var(--ink);font-weight:600;font-size:15px}
+nav.scroll a:hover,nav.scroll a:focus-visible{background:var(--panel);outline:2px solid var(--line);outline-offset:-2px}
+@media(min-width:900px){nav.scroll{position:sticky;top:0;z-index:2}}
+section{border-bottom:1px solid var(--rule)}
+h2{font-weight:800;font-size:clamp(26px,3.4vw,34px);line-height:1.1;letter-spacing:-.02em;margin:0 0 8px}
+h3{font-size:19px;margin:0 0 6px;line-height:1.3}
+.intro{color:var(--muted);max-width:68ch;margin:0 0 24px}
+p,li{max-width:70ch}
+.two{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:20px 40px}
+.panel{background:var(--panel);border-radius:10px;padding:18px 20px}
+.panel ul{margin:6px 0 0;padding-left:20px}
+.caution{background:var(--amberbg);border-left:6px solid var(--amber);border-radius:6px;padding:14px 18px;margin:18px 0;max-width:78ch}
+code,kbd{font-family:"JetBrains Mono",ui-monospace,Menlo,monospace;font-size:.88em;background:var(--code);padding:1px 6px;border-radius:4px;overflow-wrap:anywhere}
+pre{overflow-x:auto;background:var(--code);border-radius:8px;padding:14px 16px;margin:10px 0}
+pre code{background:none;padding:0;font-size:14px;overflow-wrap:normal}
+.stations{list-style:none;margin:0;padding:0;position:relative}
+.stations::before{content:"";position:absolute;left:21px;top:14px;bottom:14px;width:8px;border-radius:4px;background:var(--line)}
+.stations>li{position:relative;padding:0 0 30px 72px;max-width:none}
+.stations>li:last-child{padding-bottom:0}
+.stations .dot{position:absolute;left:0;top:-4px;margin:0;background:var(--bg);border-color:var(--line);color:var(--ink)}
+.where{color:var(--muted);margin:0 0 10px}
+dl{display:grid;grid-template-columns:max-content minmax(0,1fr);gap:6px 18px;margin:8px 0 0;max-width:760px}
+dt{color:var(--muted)}
+dd{margin:0}
+.steps{padding-left:22px}
+.steps li{margin-bottom:8px}
+.scroll{overflow-x:auto}
+table{border-collapse:collapse;width:100%;max-width:1100px}
+th,td{text-align:left;vertical-align:top;padding:12px 14px;border-bottom:1px solid var(--rule)}
+th{font-size:15px;color:var(--muted);font-weight:600}
+td:first-child{font-weight:600;width:38%}
+footer.band{background:var(--band);color:#fff}
+footer h2{color:#fff}
+footer p{max-width:64ch}
+.mail{font-size:clamp(20px,3vw,26px);font-weight:800;color:#fff}
+.small{font-size:14px;opacity:.85;margin-top:22px}
+@media(max-width:760px){.two{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:600px){
+ .cycle{grid-template-columns:minmax(0,1fr);gap:18px}
+ .cycle::before{left:21px;right:auto;top:20px;bottom:20px;width:8px;height:auto}
+ .cycle li{text-align:left;padding:0 0 0 68px;min-height:50px}
+ .cycle .dot{position:absolute;left:0;top:0;margin:0}
+ .cycle span{margin:2px 0 0}
+ .stations>li{padding-left:64px}
+ dl{grid-template-columns:minmax(0,1fr);gap:0}
+ dd{margin-bottom:8px}
+ table{font-size:14px}
+ thead{display:none}
+ tr{display:grid;padding-block:10px;border-bottom:1px solid var(--rule)}
+ td{border:0;padding:3px 0;width:auto!important}
+}
+@media(prefers-reduced-motion:no-preference){nav.scroll a{transition:background .15s}}
+</style>
+</head>
+<body>
+
+<header class="band">
+ <div class="wrap">
+  <div class="brand">
+   <svg viewBox="0 0 24 24" aria-hidden="true"><rect width="24" height="24" rx="5" fill="#fff"/><g fill="#1b6f6a"><circle cx="8.2" cy="4.8" r="1.9"/><rect x="9.6" y="10.6" width="4.8" height="2.6" rx=".6"/><rect x="5" y="13.2" width="14" height="4.6" rx="1.2"/></g><g stroke="#1b6f6a" stroke-linecap="round"><line x1="12" y1="12.4" x2="8.6" y2="5.6" stroke-width="2"/><line x1="8.2" y1="17.8" x2="8.2" y2="20.4" stroke-width="1.5"/><line x1="12" y1="17.8" x2="12" y2="20.4" stroke-width="1.5"/><line x1="15.8" y1="17.8" x2="15.8" y2="20.4" stroke-width="1.5"/></g></svg>
+   <span>Admin Toggle by Coelho Technical Consulting</span>
+  </div>
+  <h1>Admin Toggle support guide</h1>
+  <p class="lede">How to install Admin Toggle, set it up once, and use it to switch validation rules, flows and Apex triggers off for a data load, then put everything back.</p>
+  <ol class="cycle" aria-label="A data load with Admin Toggle">
+   <li><div class="dot">1</div><b>Choose</b><span>Pick the rules, flows and triggers to switch off</span></li>
+   <li><div class="dot">2</div><b>Deploy</b><span>Enter a reason; the current state is recorded first</span></li>
+   <li><div class="dot">3</div><b>Load</b><span>Run your data load or migration</span></li>
+   <li><div class="dot">4</div><b>Restore All</b><span>Everything goes back to the recorded state</span></li>
+  </ol>
+ </div>
+</header>
+
+<nav class="scroll" aria-label="Sections">
+ <a href="#before">Before you start</a>
+ <a href="#install">Install</a>
+ <a href="#setup">One-time setup</a>
+ <a href="#load">Running a data load</a>
+ <a href="#triggers">Apex triggers</a>
+ <a href="#trouble">Troubleshooting</a>
+ <a href="#security">Security and data</a>
+ <a href="#uninstall">Uninstall</a>
+ <a href="#contact">Contact</a>
+</nav>
+
+<main>
+<section id="before" class="band"><div class="wrap">
+ <h2>Before you start</h2>
+ <p class="intro">Setup takes about 20 minutes per org and is done by a Salesforce admin. Try it in a sandbox before production.</p>
+ <div class="two">
+  <div class="panel">
+   <h3>You need</h3>
+   <ul>
+    <li>A Salesforce edition with API access, such as Enterprise, Unlimited, Performance or Developer Edition</li>
+    <li>A System Administrator to install the package and create the connection in Setup</li>
+    <li>For Apex triggers only: a developer who can add one line to each trigger</li>
+   </ul>
+  </div>
+  <div class="panel">
+   <h3>What setup creates in your org</h3>
+   <ul>
+    <li>An External Client App and an Auth. Provider, which hold your own consumer key and secret</li>
+    <li>An External Credential and a Named Credential that let Admin Toggle call your org's Tooling API as you</li>
+    <li>A small permission set that lets admins use that credential</li>
+   </ul>
+  </div>
+ </div>
+</div></section>
+
+<section id="install" class="band"><div class="wrap">
+ <h2>Install</h2>
+ <p class="intro">Admin Toggle is a free managed package. Its components carry the <code>CoelhoTechnical</code> prefix.</p>
+ <ol class="steps">
+  <li>On the AppExchange listing, click <b>Get It Now</b> and choose your production org or a sandbox.</li>
+  <li>Choose <b>Install for Admins Only</b>. Admin Toggle is meant for admins, and access comes from its permission set.</li>
+  <li>When the install finishes, go to Setup → Permission Sets and assign <b>Admin Toggle Admin</b> to each admin who will use it. This is required even for System Administrators: without it the tab shows field access errors.</li>
+  <li>Open the App Launcher, search for <b>Admin Toggle</b> and open the tab. Until setup is done it opens on the <b>Setup</b> tab, which checks each step below live and shows the exact values for your org.</li>
+ </ol>
+</div></section>
+
+<section id="setup" class="band"><div class="wrap">
+ <h2>One-time setup</h2>
+ <p class="intro">Do these steps once in each org, in this order. The Setup tab shows the same list with your org's URLs filled in. Type each value exactly as shown, with no quotes or trailing full stops.</p>
+ <ol class="stations">
+  <li><div class="dot">1</div>
+   <h3>Create the External Client App</h3>
+   <p class="where">Setup → External Client App Manager → New External Client App</p>
+   <dl>
+    <dt>External Client App Name</dt><dd><code>Admin Toggle</code></dd>
+    <dt>OAuth scopes</dt><dd>Manage user data via APIs (api), and Perform requests at any time (refresh_token, offline_access)</dd>
+    <dt>Callback URL</dt><dd><code>https://YOUR-DOMAIN.my.salesforce.com/services/authcallback/Admin_Toggle</code> (copy yours from the Setup tab)</dd>
+    <dt>PKCE</dt><dd>Keep Require Proof Key for Code Exchange (PKCE) checked</dd>
+   </dl>
+   <p>Save, then copy the Consumer Key and Consumer Secret for the next step.</p>
+  </li>
+  <li><div class="dot">2</div>
+   <h3>Create the Auth. Provider</h3>
+   <p class="where">Setup → Auth. Providers → New</p>
+   <dl>
+    <dt>Provider Type</dt><dd>Salesforce</dd>
+    <dt>Name</dt><dd><code>Admin_Toggle</code></dd>
+    <dt>URL Suffix</dt><dd><code>Admin_Toggle</code></dd>
+    <dt>Consumer Key and Secret</dt><dd>Paste them from the External Client App</dd>
+    <dt>Authorize Endpoint URL</dt><dd><code>https://YOUR-DOMAIN.my.salesforce.com/services/oauth2/authorize</code></dd>
+    <dt>Token Endpoint URL</dt><dd><code>https://YOUR-DOMAIN.my.salesforce.com/services/oauth2/token</code></dd>
+    <dt>Default Scopes</dt><dd><code>api refresh_token</code></dd>
+    <dt>PKCE</dt><dd>Check Use Proof Key for Code Exchange (PKCE) Extension</dd>
+   </dl>
+  </li>
+  <li><div class="dot">3</div>
+   <h3>Create the External Credential and its principal</h3>
+   <p class="where">Setup → Named Credentials → External Credentials tab → New</p>
+   <dl>
+    <dt>Label</dt><dd><code>Admin Toggle</code></dd>
+    <dt>Name</dt><dd><code>Admin_Toggle_Tooling_EC</code></dd>
+    <dt>Authentication Protocol</dt><dd>OAuth 2.0</dd>
+    <dt>Authentication Flow Type</dt><dd>Browser Flow</dd>
+    <dt>Identity Provider</dt><dd><code>Admin_Toggle</code></dd>
+    <dt>Scope</dt><dd><code>api refresh_token</code></dd>
+   </dl>
+   <p>Save, then under <b>Principals</b> click New:</p>
+   <dl>
+    <dt>Parameter Name</dt><dd><code>Admin_Toggle_Principal</code></dd>
+    <dt>Sequence Number</dt><dd><code>1</code></dd>
+    <dt>Identity Type</dt><dd>Per User Principal (leave its Scope blank)</dd>
+   </dl>
+  </li>
+  <li><div class="dot">4</div>
+   <h3>Create the Named Credential</h3>
+   <p class="where">Setup → Named Credentials → Named Credentials tab → New</p>
+   <dl>
+    <dt>Label</dt><dd><code>Admin Toggle Tooling</code></dd>
+    <dt>Name</dt><dd><code>Admin_Toggle_Tooling</code></dd>
+    <dt>URL</dt><dd><code>https://YOUR-DOMAIN.my.salesforce.com</code></dd>
+    <dt>External Credential</dt><dd><code>Admin_Toggle_Tooling_EC</code></dd>
+    <dt>Generate Authorization Header</dt><dd>Checked</dd>
+    <dt>Allowed Namespaces for Callouts</dt><dd><code>CoelhoTechnical</code></dd>
+   </dl>
+   <div class="caution">Don't skip Allowed Namespaces. Without <code>CoelhoTechnical</code> there, Salesforce blocks the package from using this Named Credential.</div>
+  </li>
+  <li><div class="dot">5</div>
+   <h3>Give admins access to the principal</h3>
+   <p class="where">Setup → Permission Sets → New</p>
+   <dl>
+    <dt>Label</dt><dd><code>Admin Toggle Credential Access</code></dd>
+    <dt>External Credential Principal Access</dt><dd>Edit, add <code>Admin_Toggle_Principal</code>, save</dd>
+   </dl>
+   <p>Then use <b>Manage Assignments</b> to assign it to the same admins who have Admin Toggle Admin. Use External Credential Principal Access, not Named Credential Access: that page only lists legacy Named Credentials, so it stays empty.</p>
+  </li>
+  <li><div class="dot">6</div>
+   <h3>Allow Access (each admin, once)</h3>
+   <p class="where">Your avatar → Settings → External Credentials → Admin Toggle → Allow Access</p>
+   <p>Log in and approve. Admin Toggle then acts as you, so Setup Audit Trail records your name against every change. Each admin does this for themselves.</p>
+  </li>
+  <li><div class="dot">7</div>
+   <h3>Check again</h3>
+   <p>Back on the Admin Toggle <b>Setup</b> tab, click <b>Check again</b>. When the connection test passes, all steps show Done and the Validation Rules and Flows tabs fill in.</p>
+  </li>
+ </ol>
+</div></section>
+
+<section id="load" class="band"><div class="wrap">
+ <h2>Running a data load</h2>
+ <p class="intro">Nothing is deployed when you switch components, so Admin Toggle is safe to use in production. Check the PRODUCTION or Sandbox badge in the top right before you start.</p>
+ <div class="two">
+  <ol class="steps">
+   <li>Filter by object or search, then switch components off one by one, or use <b>Visible Off</b> for everything in view. Changed rows turn yellow.</li>
+   <li>Enter a <b>Reason</b> and click <b>Deploy</b>. Admin Toggle records each component's current state, then makes the changes in the background while a progress bar runs.</li>
+   <li>Run your data load.</li>
+   <li>Back on the tab, the banner shows the open session. Click <b>Restore All</b>. Validation rules are reactivated, flows go back to the exact version that was active, and trigger bypasses are removed.</li>
+  </ol>
+  <div class="panel">
+   <h3>Good to know</h3>
+   <ul>
+    <li>While a session is open you can deploy more changes. They join the same session and the original record is kept.</li>
+    <li>Only one job runs at a time. Deploy and Restore All wait until it finishes.</li>
+    <li>Restore only changes the on/off state. Edits made to a rule's formula in the meantime are kept.</li>
+    <li>If a row fails, <b>View Changes</b> shows the error. Fix the cause and click Restore All again to retry.</li>
+    <li>Turning on a flow that was already off before the session activates its latest version, so <b>Hide inactive flows</b> is on by default.</li>
+    <li>Components from other managed packages aren't listed.</li>
+    <li>Every session is kept on the <b>Admin Toggle Sessions</b> tab, and you can report on it.</li>
+   </ul>
+  </div>
+ </div>
+</div></section>
+
+<section id="triggers" class="band"><div class="wrap">
+ <h2>Apex triggers</h2>
+ <p class="intro">Salesforce can't deactivate a trigger in production without a deployment, so Admin Toggle uses a bypass. Add this as the first line of each trigger you want to control, using the trigger's own name:</p>
+ <pre><code>trigger AccountTrigger on Account (before insert, before update) {
+    // prettier-ignore
+    if (CoelhoTechnical.AdminToggleBypass.isBypassed('AccountTrigger')) return;
+    // ... the rest of your trigger
+}</code></pre>
+ <p>Deploy the change the usual way, with your tests. Triggers without the line show as <b>Not wired</b> on the Apex Triggers tab, with the exact line to paste. The <code>// prettier-ignore</code> comment keeps code formatters from splitting the line.</p>
+</div></section>
+
+<section id="trouble" class="band"><div class="wrap">
+ <h2>Troubleshooting</h2>
+ <p class="intro">Start with the Setup tab: it checks each step and says what's wrong. These are the most common problems.</p>
+ <div class="scroll">
+  <table>
+   <thead><tr><th>What you see</th><th>What to do</th></tr></thead>
+   <tbody>
+    <tr><td>The tab shows field access errors, or says you don't have access</td><td>Assign the Admin Toggle Admin permission set, even if you're a System Administrator.</td></tr>
+    <tr><td>Connection test: the external credential isn't authenticated</td><td>Do step 6, Allow Access. Repeat it if your authorization expires or the Named Credential changes.</td></tr>
+    <tr><td>Connection test: we couldn't access the credential(s)</td><td>Check step 5: your user needs a permission set with External Credential Principal Access to <code>Admin_Toggle_Principal</code>. Also check the External Credential's name.</td></tr>
+    <tr><td>Connection test mentions a namespace, or the callout isn't allowed</td><td>Add <code>CoelhoTechnical</code> under Allowed Namespaces for Callouts on the Named Credential (step 4).</td></tr>
+    <tr><td>Unexpected HTML response</td><td>Usually a login redirect. Click Allow Access again, and check the Named Credential URL is this org's My Domain.</td></tr>
+    <tr><td>Stopped working after a sandbox refresh</td><td>The copied settings still point at production. Update the URLs the Setup tab flags (Named Credential, Auth. Provider endpoints, callback URL), then click Allow Access again.</td></tr>
+    <tr><td>A trigger shows Not wired</td><td>Add the bypass line from the Apex triggers section as its first line.</td></tr>
+    <tr><td>A row in a session shows Failed</td><td>Open View Changes to read the error, fix the cause, then click Restore All again.</td></tr>
+    <tr><td>Deploy or Restore All seems to do nothing</td><td>A job is already queued or running. Wait for the progress bar to finish.</td></tr>
+   </tbody>
+  </table>
+ </div>
+</div></section>
+
+<section id="security" class="band"><div class="wrap">
+ <h2>Security and data</h2>
+ <div class="two">
+  <p>Admin Toggle only changes the on/off state of validation rules and flows, through your org's own Tooling API, and adds or removes rows in its own trigger bypass setting. It doesn't read or change your business records.</p>
+  <p>Its calls go only to your own org. Your consumer key and secret stay in your External Client App and Auth. Provider; Admin Toggle never sees them. Data access runs in user mode, so your object and field permissions apply.</p>
+ </div>
+</div></section>
+
+<section id="uninstall" class="band"><div class="wrap">
+ <h2>Uninstall</h2>
+ <ol class="steps">
+  <li>Restore any open session first. Uninstalling deletes session history, and anything still switched off would stay off.</li>
+  <li>Remove the bypass line from your triggers. Salesforce blocks the uninstall while any code references the package.</li>
+  <li>Remove all Admin Toggle Admin permission set assignments.</li>
+  <li>Go to Setup → Installed Packages and uninstall Admin Toggle.</li>
+  <li>Optionally delete what you created during setup: the Named Credential, External Credential, Credential Access permission set, Auth. Provider and External Client App.</li>
+ </ol>
+</div></section>
+</main>
+
+<footer id="contact" class="band"><div class="wrap">
+ <h2>Still need help?</h2>
+ <p>Email us with your org type (production or sandbox), what you were doing, and any error message or a screenshot of the Setup tab.</p>
+ <p><a class="mail" href="mailto:info@coelhotechnical.com">info@coelhotechnical.com</a></p>
+ <p class="small">Admin Toggle is a free app from Coelho Technical Consulting.</p>
+</div></footer>
+
+</body>
+</html>
