@@ -148,13 +148,32 @@ footer p{max-width:64ch}
 
 <section id="install" class="band"><div class="wrap">
  <h2>Install</h2>
- <p class="intro">Admin Toggle is a free managed package. Its components carry the <code>CoelhoTechnical</code> prefix.</p>
+ <p class="intro">Admin Toggle is free. You can get it from GitHub or AppExchange: both install the same package, so every step in this guide applies either way.</p>
+ <!-- Update the package version ID (04t...) in both links after each release. -->
+ <div class="two">
+  <div class="panel">
+   <h3>From GitHub</h3>
+   <p>Install the current version, 1.2, with one of these links:</p>
+   <ul>
+    <li><a href="https://login.salesforce.com/packaging/installPackage.apexp?p0=04tV5000000lSyXIAU">Install in production</a> (or a Developer Edition org)</li>
+    <li><a href="https://test.salesforce.com/packaging/installPackage.apexp?p0=04tV5000000lSyXIAU">Install in a sandbox</a></li>
+   </ul>
+   <p>Salesforce may warn that the package isn't authorized for AppExchange and ask you to confirm. You can read the <a href="https://github.com/manofinfamy/admin-toggle">source code on GitHub</a> first.</p>
+  </div>
+  <div class="panel">
+   <h3>From AppExchange</h3>
+   <p>Available once Salesforce approves the listing. On the listing, click <b>Get It Now</b> and choose your production org or a sandbox.</p>
+  </div>
+ </div>
+ <h3 style="margin-top:28px">Then, from either place</h3>
  <ol class="steps">
-  <li>On the AppExchange listing, click <b>Get It Now</b> and choose your production org or a sandbox.</li>
   <li>Choose <b>Install for Admins Only</b>. Admin Toggle is meant for admins, and access comes from its permission set.</li>
   <li>When the install finishes, go to Setup → Permission Sets and assign <b>Admin Toggle Admin</b> to each admin who will use it. This is required even for System Administrators: without it the tab shows field access errors.</li>
   <li>Open the App Launcher, search for <b>Admin Toggle</b> and open the tab. Until setup is done it opens on the <b>Setup</b> tab, which checks each step below live and shows the exact values for your org.</li>
  </ol>
+ <h3 id="namespace" style="margin-top:28px">When to use the CoelhoTechnical namespace</h3>
+ <p><code>CoelhoTechnical</code> is the package's namespace. Salesforce adds it to everything the package installs, so you need it in two places: <b>Allowed Namespaces for Callouts</b> on the Named Credential, and the bypass line in your Apex triggers.</p>
+ <p>The one exception is <a href="https://github.com/manofinfamy/admin-toggle/blob/main/docs/deploy-from-source.md">deploying the source code yourself</a> instead of installing the package. Then there is no namespace, so leave it out of both.</p>
 </div></section>
 
 <section id="setup" class="band"><div class="wrap">
@@ -215,7 +234,7 @@ footer p{max-width:64ch}
     <dt>Generate Authorization Header</dt><dd>Checked</dd>
     <dt>Allowed Namespaces for Callouts</dt><dd><code>CoelhoTechnical</code></dd>
    </dl>
-   <div class="caution">Don't skip Allowed Namespaces. Without <code>CoelhoTechnical</code> there, Salesforce blocks the package from using this Named Credential.</div>
+   <div class="caution">Don't skip Allowed Namespaces. Without <code>CoelhoTechnical</code> there, Salesforce blocks the package from using this Named Credential. (<a href="#namespace">Deployed from source?</a> Leave it blank.)</div>
   </li>
   <li><div class="dot">5</div>
    <h3>Give admins access to the principal</h3>
@@ -271,7 +290,7 @@ footer p{max-width:64ch}
     if (CoelhoTechnical.AdminToggleBypass.isBypassed('AccountTrigger')) return;
     // ... the rest of your trigger
 }</code></pre>
- <p>Deploy the change the usual way, with your tests. Triggers without the line show as <b>Not wired</b> on the Apex Triggers tab, with the exact line to paste. The <code>// prettier-ignore</code> comment keeps code formatters from splitting the line.</p>
+ <p>Deploy the change the usual way, with your tests. Triggers without the line show as <b>Not wired</b> on the Apex Triggers tab, with the exact line to paste. The <code>// prettier-ignore</code> comment keeps code formatters from splitting the line. If you <a href="#namespace">deployed from source</a>, leave out <code>CoelhoTechnical.</code></p>
 </div></section>
 
 <section id="trouble" class="band"><div class="wrap">
